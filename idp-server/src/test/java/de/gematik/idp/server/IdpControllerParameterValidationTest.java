@@ -105,7 +105,7 @@ class IdpControllerParameterValidationTest {
             .build();
 
     idpClient.initialize();
-    unirestInstance = idpClient.getAuthenticatorClient().getUnirestInstance();
+    unirestInstance = idpClient.getAuthenticatorClient().unirestInstance();
     pkiIdentity = egkIdentity;
   }
 

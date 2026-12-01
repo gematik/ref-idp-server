@@ -109,15 +109,13 @@ public class TokenClaimExtraction {
   public static ZonedDateTime claimToZonedDateTime(final Object claim) {
     Objects.requireNonNull(claim);
 
-    if (claim instanceof final String claimString) {
-      return claimToZonedDateTime(Long.parseLong(claimString));
-    } else if (claim instanceof final Long claimLong) {
-      return claimToZonedDateTime(claimLong);
-    } else if (claim instanceof final Integer claimInt) {
-      return claimToZonedDateTime(Integer.toUnsignedLong(claimInt));
-    } else {
-      throw new IllegalArgumentException(
-          "Couldn't convert claim: " + claim.getClass().getSimpleName());
-    }
+    return switch (claim) {
+      case final String claimString -> claimToZonedDateTime(Long.parseLong(claimString));
+      case final Long claimLong -> claimToZonedDateTime(claimLong);
+      case final Integer claimInt -> claimToZonedDateTime(Integer.toUnsignedLong(claimInt));
+      default ->
+          throw new IllegalArgumentException(
+              "Couldn't convert claim: " + claim.getClass().getSimpleName());
+    };
   }
 }

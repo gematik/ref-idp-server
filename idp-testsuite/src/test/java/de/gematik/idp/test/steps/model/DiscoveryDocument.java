@@ -73,9 +73,7 @@ public class DiscoveryDocument {
   private final JSONObject jsonHeader;
   private final String authorizationEndpoint;
   private final String ssoEndpoint;
-  private final String altAuthEndpoint;
   private final String tokenEndpoint;
-  private final String pairingEndpoint;
   private final String jwksUri;
   private JSONObject pukUriEnc;
   private JSONObject pukUriSign;
@@ -94,10 +92,6 @@ public class DiscoveryDocument {
     authorizationEndpoint = jsoBody.getString("authorization_endpoint");
     ssoEndpoint = jsoBody.getString("sso_endpoint");
     tokenEndpoint = jsoBody.getString("token_endpoint");
-    // TODO RISE reactivate mandatory altauth attributes
-    altAuthEndpoint =
-        jsoBody.has("auth_pair_endpoint") ? jsoBody.getString("auth_pair_endpoint") : "UNDEFINED";
-    pairingEndpoint = jsoBody.has("uri_pair") ? jsoBody.getString("uri_pair") : "UNDEFINED";
     jwksUri = jsoBody.getString("jwks_uri");
     IdpTestEnvironmentConfigurator.initializeIDPTestEnvironment();
   }

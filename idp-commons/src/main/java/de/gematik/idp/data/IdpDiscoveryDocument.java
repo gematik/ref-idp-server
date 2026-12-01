@@ -35,9 +35,7 @@ import tools.jackson.databind.annotation.JsonNaming;
 public class IdpDiscoveryDocument {
 
   private String authorizationEndpoint;
-  private String authPairEndpoint;
   private String ssoEndpoint;
-  private String uriPair;
   private String tokenEndpoint;
   private String federationAuthorizationEndpoint;
   private String uriDisc;

@@ -155,17 +155,9 @@ public class MockIdpClient implements IIdpClient {
   @Override
   public MockIdpClient initialize() {
     scopeToAudienceUrls.put("e-rezept", "https://erp-test.zentral.erp.splitdns.ti-dienste.de/");
-    scopeToAudienceUrls.put(
-        "pairing", "https://idp-pairing-test.zentral.idp.splitdns.ti-dienste.de");
 
     final ScopeConfiguration openidConfig =
         ScopeConfiguration.builder().description("Zugriff auf den ID-Token.").build();
-    final ScopeConfiguration pairingConfig =
-        ScopeConfiguration.builder()
-            .audienceUrl("https://idp-pairing-test.zentral.idp.splitdns.ti-dienste.de")
-            .description("Zugriff auf die Daten für die biometrischer Authentisierung.")
-            .claimsToBeIncluded(List.of(ID_NUMBER))
-            .build();
     final ScopeConfiguration erezeptConfig =
         ScopeConfiguration.builder()
             .audienceUrl("https://erp-test.zentral.erp.splitdns.ti-dienste.de/")
@@ -190,8 +182,7 @@ public class MockIdpClient implements IIdpClient {
                             .claims(Collections.emptyMap())
                             .build())
                     .build())
-            .scopesConfiguration(
-                Map.of("openid", openidConfig, "erezept", erezeptConfig, "pairing", pairingConfig))
+            .scopesConfiguration(Map.of("openid", openidConfig, "erezept", erezeptConfig))
             .build();
     authenticationResponseBuilder = new AuthenticationResponseBuilder();
     encryptionKey = new SecretKeySpec(DigestUtils.sha256("fdsa"), "AES");

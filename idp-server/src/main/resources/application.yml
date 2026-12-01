@@ -37,10 +37,6 @@ idp:
       description: "Zugriff auf die E-Rezept-Funktionalität."
       audienceUrl: "https://erp-test.zentral.erp.splitdns.ti-dienste.de/"
       claimsToBeIncluded: [ GIVEN_NAME, FAMILY_NAME, ORGANIZATION_NAME, PROFESSION_OID, ID_NUMBER, DISPLAY_NAME, ORGANIZATION_IK ]
-    pairing:
-      description: "Zugriff auf die Daten für die biometrischer Authentisierung."
-      audienceUrl: "https://idp-pairing-test.zentral.idp.splitdns.ti-dienste.de"
-      claimsToBeIncluded: [ ID_NUMBER ]
     authenticator-dev:
       description: "Zugriff auf Mock-RP für Authenticator Entwicklung"
       audienceUrl: "https://authenticator-dev.ti-dienste.de"
@@ -210,10 +206,6 @@ idp:
         detailMessage: "grant_type wird nicht unterstützt"
         error: UNSUPPORTED_GRANT_TYPE
         code: 3014
-      4000:
-        detailMessage: "Der Auftrag zur Deaktivierung des Pairings konnte nicht angenommen werden."
-        error: INVALID_REQUEST
-        code: 4000
       4001:
         detailMessage: "key_identifier wurde nicht übermittelt"
         error: INVALID_REQUEST
@@ -249,21 +241,6 @@ management:
       access: read_only
     logfile:
       access: read_only
-spring:
-  datasource:
-    url: "jdbc:h2:mem:idp;INIT=CREATE SCHEMA IF NOT EXISTS IDP;"
-    driver-class-name: org.h2.Driver
-    username: root
-    password: idp
-  jpa:
-    database-platform: org.hibernate.dialect.H2Dialect
-    hibernate:
-      ddl-auto: update
-  h2:
-    console:
-      enabled: true
-      settings:
-        web-allow-others: true
 springdoc:
   show-actuator: true
   swagger-ui:

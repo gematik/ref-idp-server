@@ -1,4 +1,4 @@
-FROM gematik1/osadl-alpine-openjdk25-jre:1.1.2@sha256:7ea25bee8803671c7d3532c3111c7452c0291c751c3488e057d76066e6a7104c
+FROM gematik1/osadl-alpine-openjdk25-jre:2.0.0@sha256:627ee9858fe461534bbbdc79d36e29555b0a573ef7b456aa11adc69416f09829
 
 ARG COMMIT_HASH
 ARG VERSION

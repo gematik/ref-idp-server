@@ -27,12 +27,11 @@ public enum CodeAuthType {
   SSO_TOKEN,
   SSO_TOKEN_NO_CHALLENGE,
   NO_PARAMS,
-  SIGNED_CHALLENGE_WITH_SSO_TOKEN,
-  ALTERNATIVE_AUTHENTICATION;
+  SIGNED_CHALLENGE_WITH_SSO_TOKEN;
 
   public static final String CUCUMBER_REGEX =
       "(signed challenge|sso token|sso token no challenge|no params|signed challenge with sso"
-          + " token|alternative authentication)";
+          + " token)";
 
   private final String value;
 

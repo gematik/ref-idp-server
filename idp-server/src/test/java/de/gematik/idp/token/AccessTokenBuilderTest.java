@@ -24,7 +24,6 @@ import static de.gematik.idp.IdpConstants.EIDAS_LOA_HIGH;
 import static de.gematik.idp.IdpConstants.EREZEPT;
 import static de.gematik.idp.IdpConstants.OID_VERSICHERTER;
 import static de.gematik.idp.IdpConstants.OPENID;
-import static de.gematik.idp.IdpConstants.PAIRING;
 import static de.gematik.idp.brainPoolExtension.BrainpoolAlgorithmSuiteIdentifiers.BRAINPOOL256_USING_SHA256;
 import static de.gematik.idp.field.ClaimName.ALGORITHM;
 import static de.gematik.idp.field.ClaimName.AUDIENCE;
@@ -75,7 +74,6 @@ class AccessTokenBuilderTest {
   private static final String URI_IDP_SERVER = "https://myIdp.de";
   private static final String KEY_ID = "my_key_id";
   private static final String EREZEPT_AUDIENCE = "erezeptAudience";
-  private static final String PAIRING_AUDIENCE = "pairingAudience";
 
   private static final String AUTH_CODE_SEKTORALER_IDP =
       "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InB1a19mZF9zaWcifQ.eyJwcm9mZXNzaW9uT0lEIjoiMS4yLjI3Ni4wLjc2LjQuNDkiLCJvcmdhbml6YXRpb25OYW1lIjoiMTA5NTAwOTY5IiwiaWROdW1tZXIiOiJYMTEwNDExNjc1IiwiYW1yIjpbIm1mYSJdLCJpc3MiOiJodHRwczovL2lkcGZhZGkuZGV2LmdlbWF0aWsuc29sdXRpb25zIiwicmVzcG9uc2VfdHlwZSI6bnVsbCwic25jIjoiS1RtWHB6aURXaFBIUjBHS2RUdEY5eV9QeHN5NTRWbWwiLCJjb2RlX2NoYWxsZW5nZV9tZXRob2QiOiJmcm9udGVuZENvZGVDaGFsbGVuZ2VNZXRob2QiLCJkaXNwbGF5X25hbWUiOiJEYXJpdXMgTWljaGFlbCBCcmlhbiBVYmJvIEdyYWYgdm9uIELDtmRlZmVsZCIsInRva2VuX3R5cGUiOiJjb2RlIiwiY2xpZW50X2lkIjoiZnJvbnRlbmRDbGllbnRJZCIsInNjb3BlIjoib3BlbmlkIGUtcmV6ZXB0IiwiYXV0aF90aW1lIjoxNjkwMjAyMzI1LCJyZWRpcmVjdF91cmkiOiJmcm9udGVuZFJlZGlyZWN0VXJpIiwic3RhdGUiOiJmcm9udGVuZFN0YXRlIiwiZXhwIjoxNjkwMjA1OTQyLCJpYXQiOjE2OTAyMDIzMjUsImNvZGVfY2hhbGxlbmdlIjoiZnJvbnRlbmRDb2RlQ2hhbGxlbmdlIiwianRpIjoiOGIyOWI0NTlkMTNiY2NmZCJ9.UIObtP1dS3iuXBkUOgPaAoQm1kHlbe6HRWeweP8-CeizPPQmxjQzHSbevm7o8-UzkllUaSyndliIyeTdV6wJdA";
@@ -110,7 +108,7 @@ class AccessTokenBuilderTest {
             serverTokenProcessor,
             URI_IDP_SERVER,
             "saltValue",
-            Map.of("e-rezept", EREZEPT_AUDIENCE, "pairing", PAIRING_AUDIENCE));
+            Map.of("e-rezept", EREZEPT_AUDIENCE));
     encryptionKey = new SecretKeySpec(DigestUtils.sha256("fdsa"), "AES");
     pkiIdentity = clientIdentity;
 
@@ -220,20 +218,6 @@ class AccessTokenBuilderTest {
         accessTokenBuilder.buildAccessToken(authenticationTokenScopeERezept);
     assertThat((String) accessToken.getBodyClaim(SCOPE).orElseThrow()).contains("e-rezept");
     assertThat(accessToken.getBodyClaim(ORGANIZATION_IK).orElseThrow()).isEqualTo("109500969");
-  }
-
-  @Test
-  void verifyAudienceAndDisplayNameByScopePairing() {
-    createAuthenticationTokenByBodyClaims(
-        Map.of(
-            CLIENT_ID.getJoseName(),
-            TestConstants.CLIENT_ID_E_REZEPT_APP,
-            SCOPE.getJoseName(),
-            OPENID + " " + PAIRING));
-    final JsonWebToken accessToken =
-        accessTokenBuilder.buildAccessToken(authenticationTokenScopeERezept);
-    assertThat(accessToken.getBodyClaim(AUDIENCE).orElseThrow()).isEqualTo(PAIRING_AUDIENCE);
-    assertThat(accessToken.getBodyClaims()).doesNotContainKey(DISPLAY_NAME.getJoseName());
   }
 
   @Test

@@ -46,14 +46,9 @@ import java.time.ZonedDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import lombok.Data;
 
-@Data
-public class SsoTokenBuilder {
-
-  private final IdpJwtProcessor jwtProcessor;
-  private final String issuerUrl;
-  private final Key tokenEncryptionKey;
+public record SsoTokenBuilder(
+    IdpJwtProcessor jwtProcessor, String issuerUrl, Key tokenEncryptionKey) {
 
   public IdpJwe buildSsoToken(
       final X509Certificate certificate,

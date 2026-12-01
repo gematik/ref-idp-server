@@ -48,7 +48,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.commons.lang3.math.NumberUtils;
-import org.springframework.dao.NonTransientDataAccessException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -260,18 +259,6 @@ public class IdpServerExceptionHandler {
       final Exception exc) {
     log.debug("", exc);
     return new ResponseEntity<>(HttpStatus.NOT_ACCEPTABLE);
-  }
-
-  @ExceptionHandler(NonTransientDataAccessException.class)
-  public ResponseEntity<IdpErrorResponse> handleDbIntegrityError(
-      final NonTransientDataAccessException exc,
-      final WebRequest request,
-      final HttpServletResponse response) {
-    return handleIdpServerException(
-        new IdpServerException(
-            "Invalid Request", exc, IdpErrorType.INVALID_REQUEST, HttpStatus.CONFLICT),
-        request,
-        response);
   }
 
   @ExceptionHandler(MissingServletRequestParameterException.class)

@@ -38,7 +38,6 @@ import io.restassured.response.Response;
 import java.net.URISyntaxException;
 import java.security.Key;
 import java.security.cert.X509Certificate;
-import java.time.ZonedDateTime;
 import java.time.chrono.ChronoZonedDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -49,7 +48,6 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.apache.http.NameValuePair;
 import org.apache.http.client.utils.URIBuilder;
 import org.assertj.core.api.Assertions;
-import org.jetbrains.annotations.NotNull;
 import org.jose4j.jws.AlgorithmIdentifiers;
 import org.jose4j.jws.JsonWebSignature;
 import org.json.JSONObject;
@@ -167,38 +165,8 @@ public class IdpAuthorizationSteps extends IdpStepsBase {
         checkContextAddToParams(ContextKey.CHALLENGE, "unsigned_challenge", params);
         checkContextAddToParams(ContextKey.SSO_TOKEN_ENCRYPTED, "ssotoken", params);
         break;
-      case ALTERNATIVE_AUTHENTICATION:
-        checkContextAddToParams(
-            ContextKey.SIGEND_AUTHENTICATION_DATA, "encrypted_signed_authentication_data", params);
-        // encrypt signed challenge
-        params.put(
-            "encrypted_signed_authentication_data",
-            keyAndCertificateStepsHelper.encrypt(
-                "{\"njwt\":\"" + params.get("encrypted_signed_authentication_data") + "\"}",
-                DiscoveryDocument.getPublicKeyFromContextKey(ContextKey.PUK_ENC),
-                Pair.of("cty", "NJWT"),
-                Pair.of("typ", "JWT"),
-                extractExpHeader(params.get("encrypted_signed_authentication_data"))
-                    .or(() -> extractExpForAltAuthChallenge(params))
-                    .orElse(Pair.of("exp", ZonedDateTime.now().plusMinutes(30).toEpochSecond()))));
-        path = Context.getDiscoveryDocument().getAltAuthEndpoint();
-        break;
     }
     return path;
-  }
-
-  @NotNull
-  private Optional<Pair<String, Object>> extractExpForAltAuthChallenge(
-      final Map<String, String> params) {
-    try {
-      return new JsonWebToken(params.get("encrypted_signed_authentication_data"))
-          .getNestedJwtForClaimName(ClaimName.CHALLENGE_TOKEN)
-          .flatMap(JsonWebToken::findExpClaimInNestedJwts)
-          .map(ChronoZonedDateTime::toEpochSecond)
-          .map(expValue -> Pair.of("exp", expValue));
-    } catch (final Exception e) {
-      return Optional.empty();
-    }
   }
 
   private Optional<Pair<String, Object>> extractExpHeader(final String signedChallenge) {
@@ -226,10 +194,7 @@ public class IdpAuthorizationSteps extends IdpStepsBase {
     final Optional<String> encTokenCode =
         storeParamOfReloc(reloc, "code", ContextKey.TOKEN_CODE_ENCRYPTED);
     assertThat(encTokenCode).withFailMessage("Encrypted token code not found").isPresent();
-    final CodeAuthType tokenSecret =
-        authType == CodeAuthType.ALTERNATIVE_AUTHENTICATION
-            ? CodeAuthType.ALTERNATIVE_AUTHENTICATION
-            : CodeAuthType.SIGNED_CHALLENGE;
+    final CodeAuthType tokenSecret = CodeAuthType.SIGNED_CHALLENGE;
 
     try {
       if (encTokenCode.isPresent()) {

@@ -101,9 +101,7 @@ class DiscoveryDocumentTest {
         .containsOnlyKeys(
             "issuer",
             "authorization_endpoint",
-            "auth_pair_endpoint",
             "sso_endpoint",
-            "uri_pair",
             "token_endpoint",
             "jwks_uri",
             "subject_types_supported",

@@ -20,11 +20,9 @@
 
 package de.gematik.idp.server.services;
 
-import static de.gematik.idp.IdpConstants.ALTERNATIVE_AUTHORIZATION_ENDPOINT;
 import static de.gematik.idp.IdpConstants.BASIC_AUTHORIZATION_ENDPOINT;
 import static de.gematik.idp.IdpConstants.DISCOVERY_DOCUMENT_ENDPOINT;
 import static de.gematik.idp.IdpConstants.FEDIDP_LIST_ENDPOINT;
-import static de.gematik.idp.IdpConstants.PAIRING_ENDPOINT;
 import static de.gematik.idp.IdpConstants.SSO_ENDPOINT;
 import static de.gematik.idp.IdpConstants.TOKEN_ENDPOINT;
 
@@ -46,9 +44,7 @@ public class DiscoveryDocumentBuilder {
         .authorizationEndpoint(serverUrl + BASIC_AUTHORIZATION_ENDPOINT)
         .tokenEndpoint(serverUrl + TOKEN_ENDPOINT)
         .uriDisc(serverUrl + DISCOVERY_DOCUMENT_ENDPOINT)
-        .authPairEndpoint(serverUrl + ALTERNATIVE_AUTHORIZATION_ENDPOINT)
         .ssoEndpoint(serverUrl + SSO_ENDPOINT)
-        .uriPair(serverUrl + PAIRING_ENDPOINT)
         .federationAuthorizationEndpoint(fedAuthEndpoint)
         .grantTypesSupported(new String[] {"authorization_code"})
         .idTokenSigningAlgValuesSupported(new String[] {"BP256R1"})

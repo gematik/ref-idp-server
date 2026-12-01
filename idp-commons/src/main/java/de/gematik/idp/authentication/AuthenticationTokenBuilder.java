@@ -59,18 +59,11 @@ import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
 
-@Data
-@AllArgsConstructor
 @Builder
-public class AuthenticationTokenBuilder {
-
-  private final IdpJwtProcessor jwtProcessor;
-  private final Key encryptionKey;
-  private final String issuerUrl;
+public record AuthenticationTokenBuilder(
+    IdpJwtProcessor jwtProcessor, Key encryptionKey, String issuerUrl) {
 
   public IdpJwe buildAuthenticationToken(
       final X509Certificate clientCertificate,
@@ -237,14 +230,14 @@ public class AuthenticationTokenBuilder {
   private X509Certificate extractConfirmationCertificate(final JsonWebToken ssoToken) {
     final String certString =
         ssoToken
-            .getBodyClaim(ClaimName.CONFIRMATION)
+            .getBodyClaim(CONFIRMATION)
             .filter(Map.class::isInstance)
             .map(Map.class::cast)
             .map(map -> map.get(ClaimName.X509_CERTIFICATE_CHAIN.getJoseName()))
             .filter(List.class::isInstance)
             .map(List.class::cast)
             .filter(list -> !list.isEmpty())
-            .map(list -> list.get(0))
+            .map(list -> list.getFirst())
             .map(Object::toString)
             .orElseThrow(
                 () ->

@@ -112,7 +112,7 @@ class AuthenticationCallTest {
         response ->
             assertThat(
                     UriUtils.extractParameterValue(
-                        response.getHeaders().get("Location").get(0), "code"))
+                        response.getHeaders().get("Location").getFirst(), "code"))
                 .isNotEmpty());
     idpClient.login(egkUserIdentity);
   }
@@ -123,7 +123,7 @@ class AuthenticationCallTest {
         response ->
             assertThat(
                     UriUtils.extractParameterValue(
-                        response.getHeaders().get("Location").get(0), "ssotoken"))
+                        response.getHeaders().get("Location").getFirst(), "ssotoken"))
                 .isNotEmpty());
     idpClient.login(egkUserIdentity);
   }
@@ -142,7 +142,7 @@ class AuthenticationCallTest {
         response ->
             assertThat(
                     UriUtils.extractParameterValueOptional(
-                        response.getHeaders().get("Location").get(0), "ssotoken"))
+                        response.getHeaders().get("Location").getFirst(), "ssotoken"))
                 .isEmpty());
 
     final IdpTokenResult tokenResult = idpClient.login(egkUserIdentity);

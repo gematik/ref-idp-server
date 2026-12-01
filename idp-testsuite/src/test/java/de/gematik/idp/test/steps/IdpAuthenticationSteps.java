@@ -22,19 +22,15 @@ package de.gematik.idp.test.steps;
 
 import de.gematik.idp.test.steps.model.HttpMethods;
 import de.gematik.idp.test.steps.model.HttpStatus;
-import de.gematik.idp.test.steps.model.IdpEndpointType;
 import de.gematik.test.bdd.Context;
 import de.gematik.test.bdd.ContextKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Map;
-import java.util.stream.Collectors;
 import lombok.SneakyThrows;
 import org.apache.commons.codec.digest.DigestUtils;
-import org.jetbrains.annotations.NotNull;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.springframework.web.util.UriComponentsBuilder;
 
 public class IdpAuthenticationSteps extends IdpStepsBase {
 
@@ -73,41 +69,6 @@ public class IdpAuthenticationSteps extends IdpStepsBase {
       final JSONObject json = new JSONObject(Context.getCurrentResponse().getBody().asString());
       ctxt.put(ContextKey.CHALLENGE, json.getString("challenge"));
       ctxt.put(ContextKey.USER_CONSENT, json.getJSONObject("user_consent"));
-    }
-  }
-
-  @NotNull
-  public Map<String, String> getFillFromRedirect(
-      final Map<String, String> mapParsedParams, final Map<String, String> parameters) {
-    return mapParsedParams.entrySet().stream()
-        .collect(
-            Collectors.toMap(
-                Map.Entry::getKey,
-                e ->
-                    e.getValue().equals("$FILL_FROM_REDIRECT")
-                        ? parameters.get(e.getKey())
-                        : e.getValue()));
-  }
-
-  public Map<String, String> applyIfRedirect(final Map<String, String> mapParsedParams) {
-    if (mapParsedParams.containsValue("$FILL_FROM_REDIRECT")) {
-      final String location = getLocationHeader(Context.getCurrentResponse());
-      final Map<String, String> parameters =
-          UriComponentsBuilder.fromUriString(location).build().getQueryParams().toSingleValueMap();
-      return getFillFromRedirect(mapParsedParams, parameters);
-    }
-    return mapParsedParams;
-  }
-
-  private void updateContext(
-      final IdpEndpointType idpEndpointType,
-      final Map<String, Object> ctxt,
-      final Map<String, String> mapParsedParams) {
-    if (idpEndpointType == IdpEndpointType.Smartcard_IDP) {
-      if (mapParsedParams.containsKey("client_id")) {
-        final String cid = mapParsedParams.get("client_id");
-        ctxt.put(ContextKey.CLIENT_ID, cid);
-      }
     }
   }
 }

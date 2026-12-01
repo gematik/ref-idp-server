@@ -81,7 +81,7 @@ class HttpResponseAuthenticationChallengeTest {
   }
 
   @Test
-  void shouldDeserializeAuthenticationChallengeFromHttpResponse() throws Exception {
+  void shouldDeserializeAuthenticationChallengeFromHttpResponse() {
     final String responseJson = createAuthChallengeJson();
 
     mockServer

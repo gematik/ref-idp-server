@@ -24,7 +24,6 @@ import static de.gematik.idp.authentication.UriUtils.extractParameterValue;
 import static de.gematik.idp.authentication.UriUtils.extractParameterValueOptional;
 import static de.gematik.idp.crypto.CryptoLoader.getCertificateFromPem;
 import static de.gematik.idp.field.ClaimName.AUTHORIZATION_ENDPOINT;
-import static de.gematik.idp.field.ClaimName.AUTH_PAIR_ENDPOINT;
 import static de.gematik.idp.field.ClaimName.CLIENT_ID;
 import static de.gematik.idp.field.ClaimName.CODE_CHALLENGE;
 import static de.gematik.idp.field.ClaimName.CODE_CHALLENGE_METHOD;
@@ -36,7 +35,6 @@ import static de.gematik.idp.field.ClaimName.SSO_ENDPOINT;
 import static de.gematik.idp.field.ClaimName.STATE;
 import static de.gematik.idp.field.ClaimName.TOKEN_ENDPOINT;
 import static de.gematik.idp.field.ClaimName.TOKEN_KEY;
-import static de.gematik.idp.field.ClaimName.URI_PAIR;
 import static de.gematik.idp.field.ClaimName.URI_PUK_IDP_ENC;
 import static de.gematik.idp.field.ClaimName.URI_PUK_IDP_SIG;
 import static de.gematik.idp.field.ClaimName.X509_CERTIFICATE_CHAIN;
@@ -77,23 +75,22 @@ import kong.unirest.core.HttpRequest;
 import kong.unirest.core.HttpResponse;
 import kong.unirest.core.JsonNode;
 import kong.unirest.core.MultipartBody;
+import kong.unirest.core.ObjectMapper;
 import kong.unirest.core.Unirest;
 import kong.unirest.core.UnirestInstance;
 import kong.unirest.core.json.JSONObject;
-import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.jose4j.jwt.JwtClaims;
 import org.springframework.http.MediaType;
 import tools.jackson.databind.json.JsonMapper;
 
 @Slf4j
-public class AuthenticatorClient {
+public record AuthenticatorClient(UnirestInstance unirestInstance) {
 
   private static final String USER_AGENT = "IdP-Client";
-  @Getter private final UnirestInstance unirestInstance;
 
   public AuthenticatorClient() {
-    this.unirestInstance = Unirest.spawnInstance();
+    this(Unirest.spawnInstance());
     unirestInstance.config().followRedirects(false);
 
     final JsonMapper jsonMapper = JsonMapper.builder().build();
@@ -101,7 +98,7 @@ public class AuthenticatorClient {
     unirestInstance
         .config()
         .setObjectMapper(
-            new kong.unirest.core.ObjectMapper() {
+            new ObjectMapper() {
               @Override
               public <T> T readValue(final String value, final Class<T> valueType) {
                 try {
@@ -120,10 +117,6 @@ public class AuthenticatorClient {
                 }
               }
             });
-  }
-
-  public AuthenticatorClient(final UnirestInstance unirestInstance) {
-    this.unirestInstance = unirestInstance;
   }
 
   public static Map<String, String> getAllHeaderElementsAsMap(final HttpRequest request) {
@@ -364,16 +357,6 @@ public class AuthenticatorClient {
                 discoveryDocument.getStringBodyClaim(SSO_ENDPOINT).orElseThrow(exceptionSupplier),
                 fixedIdpHost))
         .discSig(discoveryDocument.getClientCertificateFromHeader().orElseThrow(exceptionSupplier))
-        .pairingEndpoint(
-            discoveryDocument
-                .getStringBodyClaim(URI_PAIR)
-                .map(uriPair -> patchIdpHost(uriPair, fixedIdpHost))
-                .orElse("<IDP DOES NOT SUPPORT ALTERNATIVE AUTHENTICATION>"))
-        .authPairEndpoint(
-            discoveryDocument
-                .getStringBodyClaim(AUTH_PAIR_ENDPOINT)
-                .map(uriPair -> patchIdpHost(uriPair, fixedIdpHost))
-                .orElse("<IDP DOES NOT SUPPORT ALTERNATIVE AUTHENTICATION>"))
         .idpSig(
             retrieveServerCertFromLocation(
                 patchIdpHost(

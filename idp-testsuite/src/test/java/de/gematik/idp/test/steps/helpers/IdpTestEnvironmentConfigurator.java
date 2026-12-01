@@ -58,11 +58,7 @@ public class IdpTestEnvironmentConfigurator extends TestEnvironmentConfigurator 
   }
 
   public static synchronized Key getSymmetricEncryptionKey(final CodeAuthType flowType) {
-    assertThat(flowType)
-        .isIn(
-            CodeAuthType.SSO_TOKEN,
-            CodeAuthType.SIGNED_CHALLENGE,
-            CodeAuthType.ALTERNATIVE_AUTHENTICATION);
+    assertThat(flowType).isIn(CodeAuthType.SSO_TOKEN, CodeAuthType.SIGNED_CHALLENGE);
 
     final String propName =
         "encryption." + flowType.toString().toLowerCase().replace(" ", "") + ".symmetric.key";

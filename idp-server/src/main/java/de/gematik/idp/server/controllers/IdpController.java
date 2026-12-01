@@ -20,7 +20,6 @@
 
 package de.gematik.idp.server.controllers;
 
-import static de.gematik.idp.IdpConstants.ALTERNATIVE_AUTHORIZATION_ENDPOINT;
 import static de.gematik.idp.IdpConstants.BASIC_AUTHORIZATION_ENDPOINT;
 import static de.gematik.idp.IdpConstants.SSO_ENDPOINT;
 import static de.gematik.idp.IdpConstants.TOKEN_ENDPOINT;
@@ -108,19 +107,6 @@ public class IdpController {
     response.setStatus(HttpStatus.FOUND.value());
 
     final String tokenLocation = idpAuthenticator.getBasicFlowTokenLocation(signedChallenge);
-    response.setHeader(HttpHeaders.LOCATION, tokenLocation);
-  }
-
-  @PostMapping(ALTERNATIVE_AUTHORIZATION_ENDPOINT)
-  @ValidateClientSystem
-  public void validateSignedAuthenticationDataAndGetTokenCode(
-      @RequestParam(value = "encrypted_signed_authentication_data", required = false) @NotNull
-          final IdpJwe signedAuthenticationData,
-      final HttpServletResponse response) {
-    setNoCacheHeader(response);
-    response.setStatus(HttpStatus.FOUND.value());
-    final String tokenLocation =
-        idpAuthenticator.getAlternateFlowTokenLocation(signedAuthenticationData);
     response.setHeader(HttpHeaders.LOCATION, tokenLocation);
   }
 

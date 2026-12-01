@@ -30,7 +30,6 @@ import java.security.PublicKey;
 import java.time.ZonedDateTime;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.function.Consumer;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -61,33 +60,8 @@ public class IdpJwe extends IdpJoseObject {
 
   public static IdpJwe createWithPayloadAndEncryptWithKey(
       final String payload, final Key key, final String contentType) {
-    return createWithPayloadAndExpiryAndEncryptWithKey(payload, Optional.empty(), key, contentType);
-  }
-
-  /**
-   * @deprecated This method will be removed in the next release.
-   *     <p>Use {@link #createJweWithPayloadAndHeaders(String, Key, Consumer<JsonWebEncryption>)}
-   *     instead.
-   */
-  @Deprecated(since = "24.1.0", forRemoval = true)
-  public static IdpJwe createWithPayloadAndExpiryAndEncryptWithKey(
-      final String payload,
-      final Optional<ZonedDateTime> expiryOptional,
-      final Key key,
-      final String contentType) {
-    final JsonWebEncryption jwe = new JsonWebEncryption();
-    jwe.setPlaintext(payload);
-    configureKeyForJwe(key, jwe);
-    expiryOptional
-        .map(TokenClaimExtraction::zonedDateTimeToClaim)
-        .ifPresent(expValue -> jwe.setHeader(ClaimName.EXPIRES_AT.getJoseName(), expValue));
-    jwe.setHeader(ClaimName.CONTENT_TYPE.getJoseName(), contentType);
-
-    try {
-      return new IdpJwe(jwe.getCompactSerialization());
-    } catch (final JoseException e) {
-      throw new IdpJoseException("Error during token encryption", e);
-    }
+    return createJweWithPayloadAndHeaders(
+        payload, key, jwe -> jwe.setHeader(ClaimName.CONTENT_TYPE.getJoseName(), contentType));
   }
 
   public static IdpJwe createJweWithPayloadAndHeaders(

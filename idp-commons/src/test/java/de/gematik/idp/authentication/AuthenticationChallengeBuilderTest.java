@@ -22,8 +22,6 @@ package de.gematik.idp.authentication;
 
 import static de.gematik.idp.field.ClaimName.CODE_CHALLENGE_METHOD;
 import static de.gematik.idp.field.ClaimName.EXPIRES_AT;
-import static de.gematik.idp.field.ClaimName.FAMILY_NAME;
-import static de.gematik.idp.field.ClaimName.GIVEN_NAME;
 import static de.gematik.idp.field.ClaimName.ISSUED_AT;
 import static de.gematik.idp.field.ClaimName.JWT_ID;
 import static de.gematik.idp.field.ClaimName.KEY_ID;
@@ -41,7 +39,6 @@ import de.gematik.idp.tests.Remark;
 import de.gematik.idp.tests.Rfc;
 import java.time.ZonedDateTime;
 import java.util.Collections;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.jose4j.jwt.consumer.InvalidJwtException;
@@ -62,12 +59,6 @@ class AuthenticationChallengeBuilderTest {
   public void init(@PkiKeyResolver.Filename("rsa") final PkiIdentity serverIdentity) {
     final ScopeConfiguration openidConfig =
         ScopeConfiguration.builder().description("openid desc").build();
-    final ScopeConfiguration pairingConfig =
-        ScopeConfiguration.builder()
-            .audienceUrl("erplala")
-            .description("erp desc")
-            .claimsToBeIncluded(List.of(GIVEN_NAME, FAMILY_NAME))
-            .build();
     authenticationChallengeBuilder =
         AuthenticationChallengeBuilder.builder()
             .serverSigner(new IdpJwtProcessor(serverIdentity, Optional.of(SERVER_KEY_IDENTITY)))
@@ -78,7 +69,7 @@ class AuthenticationChallengeBuilderTest {
                             .claims(Collections.emptyMap())
                             .build())
                     .build())
-            .scopesConfiguration(Map.of("openid", openidConfig, "pairing", pairingConfig))
+            .scopesConfiguration(Map.of("openid", openidConfig))
             .build();
   }
 

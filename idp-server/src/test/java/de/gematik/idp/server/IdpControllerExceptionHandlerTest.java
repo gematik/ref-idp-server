@@ -118,7 +118,7 @@ class IdpControllerExceptionHandlerTest {
             .asJson();
 
     assertThat(response.getStatus()).isEqualTo(302);
-    assertThat(response.getHeaders().get("Location").get(0))
+    assertThat(response.getHeaders().get("Location").getFirst())
         .contains("nonce%20ist%20ung%C3%BCltig");
   }
 
@@ -144,7 +144,7 @@ class IdpControllerExceptionHandlerTest {
             .asJson();
 
     assertThat(response.getStatus()).isEqualTo(302);
-    assertThat(response.getHeaders().get("Location").get(0))
+    assertThat(response.getHeaders().get("Location").getFirst())
         .contains("state%20ist%20ung%C3%BCltig");
   }
 

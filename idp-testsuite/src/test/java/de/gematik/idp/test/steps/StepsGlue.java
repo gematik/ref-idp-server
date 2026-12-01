@@ -22,7 +22,6 @@ package de.gematik.idp.test.steps;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import de.gematik.idp.crypto.Nonce;
 import de.gematik.idp.test.steps.helpers.ClaimsStepHelper;
 import de.gematik.idp.test.steps.helpers.CucumberValuesConverter;
 import de.gematik.idp.test.steps.helpers.IdpTestEnvironmentConfigurator;
@@ -42,7 +41,6 @@ import de.gematik.test.bdd.Variables;
 import de.gematik.test.tiger.common.config.TigerGlobalConfiguration;
 import io.cucumber.datatable.DataTable;
 import io.cucumber.java.Before;
-import io.cucumber.java.DataTableType;
 import io.cucumber.java.ParameterType;
 import io.cucumber.java.de.Gegebensei;
 import io.cucumber.java.de.Und;
@@ -57,9 +55,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import net.serenitybdd.annotations.Steps;
@@ -105,338 +101,6 @@ public class StepsGlue {
   @Steps KeyAndCertificateStepsHelper keyAndCertificateStepsHelper;
 
   @Steps ClaimsStepHelper claimStepHelper;
-
-  // =================================================================================================================
-  //
-  // B A S I C F L O W S
-  //
-  // =================================================================================================================
-
-  /**
-   * convenience step to request an access token of given type via signed challenge, signing the
-   * challenge with given certificate in a single step. This step needs a data table following the
-   * step with the parameters to be used, when creating the token.
-   *
-   * @param accessType type of access token to request (erezept or pairing)
-   * @param certFile certificate resource to use for signing the challenge (either looked up via
-   *     getResource() or if the string starts with "file://" looked up via file system look up. The
-   *     file name string is not expected to be a file URL, so you may use normal file system paths
-   *     afterwards (either relative or absolute))
-   * @param dataTable optional list of parameters (client_id, scope, code_challenge,
-   *     code_challenge_method, redirect_uri, state, nonce, rsponse_type)
-   * @testenv client_id, redirect_uri
-   * @gematik.context.in USER_AGENT
-   * @gematik.context.out RESPONSE, CLAIMS?, HEADER_CLAIMS?, DISC_DOC, CHALLENGE, USER_CONSENT,
-   *     SIGNED_CHALLENGE, SSO_TOKEN, SSO_TOKEN_ENCRYPTED, TOKEN_REDIRECT_URL, CODE_VERIFIER,
-   *     CLIENT_ID, STATE, TOKEN_CODE, TOKEN_CODE_ENCRYPTED, REDIRECT_URI, PUK_DISC, PUK_SIGN,
-   *     PUK_ENC, ACCESS_TOKEN, ID_TOKEN
-   * @see CucumberValuesConverter
-   */
-  @Given("IDP I request an {word} access token with eGK cert {string} and given values")
-  public void iRequestAnAccessTokenWitheGKAndGivenValues(
-      final String accessType, final String certFile, final DataTable dataTable) {
-    requestAnAccessTokenWitheGK(
-        accessType,
-        CodeAuthType.SIGNED_CHALLENGE,
-        cucumberValuesConverter.parseDocString(certFile),
-        "00",
-        cucumberValuesConverter.getMapFromDatatable(dataTable));
-  }
-
-  /**
-   * convenience step to request an access token of given type via SSO token. For this first we need
-   * to obtain an SSO Token via signed challenge, signing the challenge with given certificate. Then
-   * we use this sso token to request another access token for given scope. This step needs a data
-   * table following the step with the parameters to be used, when creating the token.
-   *
-   * @param accessType type of access token to request (erezept or pairing)
-   * @param certFile certificate resource to use for signing the challenge (either looked up via
-   *     getResource() or if the string starts with "file://" looked up via file system look up. The
-   *     file name string is not expected to be a file URL, so you may use normal file system paths
-   *     afterwards (either relative or absolute))
-   * @param dataTable optional list of parameters (client_id, scope, code_challenge,
-   *     code_challenge_method, redirect_uri, state, nonce, rsponse_type)
-   * @testenv client_id, redirect_uri
-   * @gematik.context.in USER_AGENT
-   * @gematik.context.out RESPONSE, CLAIMS?, HEADER_CLAIMS?, DISC_DOC, CHALLENGE, USER_CONSENT,
-   *     SIGNED_CHALLENGE, SSO_TOKEN, SSO_TOKEN_ENCRYPTED, TOKEN_REDIRECT_URL, CODE_VERIFIER,
-   *     CLIENT_ID, STATE, TOKEN_CODE, TOKEN_CODE_ENCRYPTED, REDIRECT_URI, PUK_DISC, PUK_SIGN,
-   *     PUK_ENC, ACCESS_TOKEN, ID_TOKEN
-   * @see CucumberValuesConverter
-   */
-  @Given(
-      "IDP I request an {word} access token via SSO token with eGK cert {string} and given values")
-  public void iRequestAnAccessTokenViaSsoTokenWithGivenValues(
-      final String accessType, final String certFile, final DataTable dataTable) {
-    Map<String, String> data = cucumberValuesConverter.getMapFromDatatable(dataTable);
-    requestAnAccessTokenWitheGK(
-        accessType,
-        CodeAuthType.SIGNED_CHALLENGE,
-        cucumberValuesConverter.parseDocString(certFile),
-        "00",
-        data);
-    data = cucumberValuesConverter.getMapFromDatatable(dataTable);
-    requestAnAccessTokenWitheGK(
-        accessType,
-        CodeAuthType.SSO_TOKEN,
-        cucumberValuesConverter.parseDocString(certFile),
-        "00",
-        data);
-  }
-
-  /**
-   * convenience step to request an access token of given type via signed challenge with default
-   * values, signing the challenge with given certificate in a single step.
-   *
-   * @param accessType type of access token to request
-   * @param certFile certificate resource to use for signing the challenge (either looked up via
-   *     getResource() or if the string starts with "file://" looked up via file system look up. The
-   *     file name string is not expected to be a file URL, so you may use normal file system paths
-   *     afterwards (either relative or absolute))
-   * @testenv client_id, redirect_uri
-   * @gematik.context.in USER_AGENT
-   * @gematik.context.out RESPONSE, CLAIMS?, HEADER_CLAIMS?, DISC_DOC, CHALLENGE, USER_CONSENT,
-   *     SIGNED_CHALLENGE, SSO_TOKEN, SSO_TOKEN_ENCRYPTED, TOKEN_REDIRECT_URL, CODE_VERIFIER,
-   *     CLIENT_ID, STATE, TOKEN_CODE, TOKEN_CODE_ENCRYPTED, REDIRECT_URI, PUK_DISC, PUK_SIGN,
-   *     PUK_ENC, ACCESS_TOKEN, ID_TOKEN
-   * @see CucumberValuesConverter
-   */
-  @Given("IDP I request an {AccessTokenType} access token with eGK cert {string}")
-  @SneakyThrows
-  public void iRequestAnAccessTokenWitheGK(
-      final AccessTokenType accessType, final String certFile) {
-    final Map<String, String> data =
-        new HashMap<>(Map.of("scope", accessType.toScope() + " openid"));
-    requestAnAccessTokenWitheGK(
-        accessType.toString(),
-        CodeAuthType.SIGNED_CHALLENGE,
-        cucumberValuesConverter.parseDocString(certFile),
-        "00",
-        data);
-  }
-
-  /**
-   * convenience step to request an access token of given type via SSO token with default values.
-   * For this first we need to obtain an SSO Token via signed challenge, signing the challenge with
-   * given certificate. Then we use this sso token to request another access token for given scope.
-   *
-   * @param accessType type of access token to request
-   * @param certFile certificate resource to use for signing the challenge (either looked up via
-   *     getResource() or if the string starts with "file://" looked up via file system look up. The
-   *     file name string is not expected to be a file URL, so you may use normal file system paths
-   *     afterwards (either relative or absolute))
-   * @testenv client_id, redirect_uri
-   * @gematik.context.in USER_AGENT
-   * @gematik.context.out RESPONSE, CLAIMS?, HEADER_CLAIMS?, DISC_DOC, CHALLENGE, USER_CONSENT,
-   *     SIGNED_CHALLENGE, SSO_TOKEN, SSO_TOKEN_ENCRYPTED, TOKEN_REDIRECT_URL, CODE_VERIFIER,
-   *     CLIENT_ID, STATE, TOKEN_CODE, TOKEN_CODE_ENCRYPTED, REDIRECT_URI, PUK_DISC, PUK_SIGN,
-   *     PUK_ENC, ACCESS_TOKEN, ID_TOKEN
-   * @see CucumberValuesConverter
-   */
-  @Given("IDP I request an {AccessTokenType} access token via SSO token with eGK cert {string}")
-  @SneakyThrows
-  public void iRequestAnAccessTokenViaSsoToken(
-      final AccessTokenType accessType, final String certFile) {
-    Map<String, String> data = new HashMap<>(Map.of("scope", accessType.toScope() + " openid"));
-    requestAnAccessTokenWitheGK(
-        accessType.toString(),
-        CodeAuthType.SIGNED_CHALLENGE,
-        cucumberValuesConverter.parseDocString(certFile),
-        "00",
-        data);
-    data = new HashMap<>(Map.of("scope", accessType.toScope() + " openid"));
-    requestAnAccessTokenWitheGK(
-        accessType.toString(),
-        CodeAuthType.SSO_TOKEN,
-        cucumberValuesConverter.parseDocString(certFile),
-        "00",
-        data);
-  }
-
-  /**
-   * convenience step to request an access token of given type via signed challenge, signing the
-   * challenge with given certificate in a single step. This step needs a data table following the
-   * step with the parameters to be used, when creating the token.
-   *
-   * @param accessType type of access token to request (erezept or pairing)
-   * @param certFile certificate resource to use for signing the challenge (either looked up via
-   *     getResource() or if the string starts with "file://" looked up via file system look up. The
-   *     file name string is not expected to be a file URL, so you may use normal file system paths
-   *     afterwards (either relative or absolute))
-   * @param password password to access the p12 key store
-   * @param dataTable optional list of parameters (client_id, scope, code_challenge,
-   *     code_challenge_method, redirect_uri, state, nonce, rsponse_type)
-   * @testenv client_id, redirect_uri
-   * @gematik.context.in USER_AGENT
-   * @gematik.context.out RESPONSE, CLAIMS?, HEADER_CLAIMS?, DISC_DOC, CHALLENGE, USER_CONSENT,
-   *     SIGNED_CHALLENGE, SSO_TOKEN, SSO_TOKEN_ENCRYPTED, TOKEN_REDIRECT_URL, CODE_VERIFIER,
-   *     CLIENT_ID, STATE, TOKEN_CODE, TOKEN_CODE_ENCRYPTED, REDIRECT_URI, PUK_DISC, PUK_SIGN,
-   *     PUK_ENC, ACCESS_TOKEN, ID_TOKEN
-   * @see CucumberValuesConverter
-   */
-  @Given(
-      "IDP I request an {word} access token with eGK cert {string}, password {string} and given"
-          + " values")
-  public void iRequestAnAccessTokenWitheGKKeyStorePasswordAndGivenValues(
-      final String accessType,
-      final String certFile,
-      final String password,
-      final DataTable dataTable) {
-    requestAnAccessTokenWitheGK(
-        accessType,
-        CodeAuthType.SIGNED_CHALLENGE,
-        cucumberValuesConverter.parseDocString(certFile),
-        password,
-        cucumberValuesConverter.getMapFromDatatable(dataTable));
-  }
-
-  /**
-   * convenience step to request an access token of given type via SSO token. For this first we need
-   * to obtain an SSO Token via signed challenge, signing the challenge with given certificate. Then
-   * we use this sso token to request another access token for given scope. This step needs a data
-   * table following the step with the parameters to be used, when creating the token.
-   *
-   * @param accessType type of access token to request (erezept or pairing)
-   * @param certFile certificate resource to use for signing the challenge (either looked up via
-   *     getResource() or if the string starts with "file://" looked up via file system look up. The
-   *     file name string is not expected to be a file URL, so you may use normal file system paths
-   *     afterwards (either relative or absolute))
-   * @param password password to access the p12 key store
-   * @param dataTable optional list of parameters (client_id, scope, code_challenge,
-   *     code_challenge_method, redirect_uri, state, nonce, rsponse_type)
-   * @testenv client_id, redirect_uri
-   * @gematik.context.in USER_AGENT
-   * @gematik.context.out RESPONSE, CLAIMS?, HEADER_CLAIMS?, DISC_DOC, CHALLENGE, USER_CONSENT,
-   *     SIGNED_CHALLENGE, SSO_TOKEN, SSO_TOKEN_ENCRYPTED, TOKEN_REDIRECT_URL, CODE_VERIFIER,
-   *     CLIENT_ID, STATE, TOKEN_CODE, TOKEN_CODE_ENCRYPTED, REDIRECT_URI, PUK_DISC, PUK_SIGN,
-   *     PUK_ENC, ACCESS_TOKEN, ID_TOKEN
-   * @see CucumberValuesConverter
-   */
-  @Given(
-      "IDP I request an {word} access token via SSO token with eGK cert {string}, password {string}"
-          + " and given values")
-  public void iRequestAnAccessTokenViaSsoTokenWithKeyStorePasswordAndGivenValues(
-      final String accessType,
-      final String certFile,
-      final String password,
-      final DataTable dataTable) {
-    Map<String, String> data = cucumberValuesConverter.getMapFromDatatable(dataTable);
-    requestAnAccessTokenWitheGK(
-        accessType,
-        CodeAuthType.SIGNED_CHALLENGE,
-        cucumberValuesConverter.parseDocString(certFile),
-        password,
-        data);
-    data = cucumberValuesConverter.getMapFromDatatable(dataTable);
-    requestAnAccessTokenWitheGK(
-        accessType,
-        CodeAuthType.SSO_TOKEN,
-        cucumberValuesConverter.parseDocString(certFile),
-        password,
-        data);
-  }
-
-  /**
-   * convenience step to request an access token of given type via signed challenge with default
-   * values, signing the challenge with given certificate in a single step.
-   *
-   * @param accessType type of access token to request
-   * @param certFile certificate resource to use for signing the challenge (either looked up via
-   *     getResource() or if the string starts with "file://" looked up via file system look up. The
-   *     file name string is not expected to be a file URL, so you may use normal file system paths
-   *     afterwards (either relative or absolute))
-   * @param password password to access the p12 key store
-   * @testenv client_id, redirect_uri
-   * @gematik.context.in USER_AGENT
-   * @gematik.context.out RESPONSE, CLAIMS?, HEADER_CLAIMS?, DISC_DOC, CHALLENGE, USER_CONSENT,
-   *     SIGNED_CHALLENGE, SSO_TOKEN, SSO_TOKEN_ENCRYPTED, TOKEN_REDIRECT_URL, CODE_VERIFIER,
-   *     CLIENT_ID, STATE, TOKEN_CODE, TOKEN_CODE_ENCRYPTED, REDIRECT_URI, PUK_DISC, PUK_SIGN,
-   *     PUK_ENC, ACCESS_TOKEN, ID_TOKEN
-   * @see CucumberValuesConverter
-   */
-  @Given(
-      "IDP I request an {AccessTokenType} access token with eGK cert {string} and password"
-          + " {string}")
-  @SneakyThrows
-  public void iRequestAnAccessTokenWitheGKAndKeyStorePassword(
-      final AccessTokenType accessType, final String certFile, final String password) {
-    final Map<String, String> data =
-        new HashMap<>(Map.of("scope", accessType.toScope() + " openid"));
-    requestAnAccessTokenWitheGK(
-        accessType.toString(),
-        CodeAuthType.SIGNED_CHALLENGE,
-        cucumberValuesConverter.parseDocString(certFile),
-        password,
-        data);
-  }
-
-  /**
-   * convenience step to request an access token of given type via SSO token with default values.
-   * For this first we need to obtain an SSO Token via signed challenge, signing the challenge with
-   * given certificate. Then we use this sso token to request another access token for given scope.
-   *
-   * @param accessType type of access token to request
-   * @param certFile certificate resource to use for signing the challenge (either looked up via
-   *     getResource() or if the string starts with "file://" looked up via file system look up. The
-   *     file name string is not expected to be a file URL, so you may use normal file system paths
-   *     afterwards (either relative or absolute))
-   * @param password password to access the p12 key store
-   * @testenv client_id, redirect_uri
-   * @gematik.context.in USER_AGENT
-   * @gematik.context.out RESPONSE, CLAIMS?, HEADER_CLAIMS?, DISC_DOC, CHALLENGE, USER_CONSENT,
-   *     SIGNED_CHALLENGE, SSO_TOKEN, SSO_TOKEN_ENCRYPTED, TOKEN_REDIRECT_URL, CODE_VERIFIER,
-   *     CLIENT_ID, STATE, TOKEN_CODE, TOKEN_CODE_ENCRYPTED, REDIRECT_URI, PUK_DISC, PUK_SIGN,
-   *     PUK_ENC, ACCESS_TOKEN, ID_TOKEN
-   * @see CucumberValuesConverter
-   */
-  @Given(
-      "IDP I request an {AccessTokenType} access token via SSO token with eGK cert {string} and"
-          + " password {string}")
-  @SneakyThrows
-  public void iRequestAnAccessTokenWithKeyStorePasswordViaSsoToken(
-      final AccessTokenType accessType, final String certFile, final String password) {
-    Map<String, String> data = new HashMap<>(Map.of("scope", accessType.toScope() + " openid"));
-    requestAnAccessTokenWitheGK(
-        accessType.toString(),
-        CodeAuthType.SIGNED_CHALLENGE,
-        cucumberValuesConverter.parseDocString(certFile),
-        password,
-        data);
-    data = new HashMap<>(Map.of("scope", accessType.toScope() + " openid"));
-    requestAnAccessTokenWitheGK(
-        accessType.toString(),
-        CodeAuthType.SSO_TOKEN,
-        cucumberValuesConverter.parseDocString(certFile),
-        password,
-        data);
-  }
-
-  @SneakyThrows
-  public void requestAnAccessTokenWitheGK(
-      final String accessType,
-      final CodeAuthType authType,
-      final String certFile,
-      final String password,
-      final Map<String, String> data) {
-    final String codeVerifier = data.getOrDefault("codeVerifier", Nonce.getNonceAsHex(60));
-    data.remove("codeVerifier");
-    auth.setCodeVerifier(codeVerifier);
-
-    data.putIfAbsent("client_id", IdpTestEnvironmentConfigurator.getTestEnvVar("client_id"));
-    data.putIfAbsent("scope", AccessTokenType.fromString(accessType).toScope() + " openid");
-    data.putIfAbsent("code_challenge", auth.generateCodeChallenge(codeVerifier));
-    data.putIfAbsent("code_challenge_method", "S256");
-    data.putIfAbsent("redirect_uri", IdpTestEnvironmentConfigurator.getTestEnvVar("redirect_uri"));
-    data.putIfAbsent("state", Nonce.getNonceAsHex(16));
-    data.putIfAbsent("nonce", Nonce.getNonceAsHex(20));
-    data.putIfAbsent("response_type", "code");
-
-    auth.getChallenge(data, HttpStatus.SUCCESS);
-    author.signChallenge(cucumberValuesConverter.parseDocString(certFile), password);
-    author.getCode(authType, HttpStatus.SUCCESS);
-    Context.get().put(ContextKey.REDIRECT_URI, data.get("redirect_uri"));
-    access.getToken(HttpStatus.SUCCESS, null);
-  }
 
   // =================================================================================================================
   //
@@ -520,21 +184,6 @@ public class StepsGlue {
   // A U T H O R I Z A T I O N
   //
   // =================================================================================================================
-
-  /**
-   * sign the stored challenge with given certificate and default password "00"
-   *
-   * @param keyfile file to read the certificate from
-   * @param password password to access the p12 key store
-   * @gematik.context.in CHALLENGE
-   * @gematik.context.out SIGNED_CHALLENGE
-   * @see CucumberValuesConverter
-   */
-  @When("IDP I sign the challenge with {string} and password {string}")
-  public void iSignTheChallengeWithAndPassword(final String keyfile, final String password) {
-    author.signChallenge(cucumberValuesConverter.parseDocString(keyfile), password);
-  }
-
   /**
    * sign the stored challenge with given certificate and default password "00"
    *
@@ -734,22 +383,6 @@ public class StepsGlue {
   }
 
   /**
-   * assert that the 302 location header contains an URI with a parameter with given name and given
-   * value.
-   *
-   * @param param name of the parameter in the location URI
-   * @param value expected value of the parameter
-   * @gematik.context.in RESPONSE
-   * @see CucumberValuesConverter
-   */
-  @Then("IDP the response URI exists with param {string} and value {string}")
-  public void theResponseLocationContainsParamAndValue(final String param, final String value) {
-    disc.assertThatHttpResponseUriParameterContains(
-        cucumberValuesConverter.parseDocString(param),
-        cucumberValuesConverter.parseDocString(value));
-  }
-
-  /**
    * assert the current response is signed with the certificate from test context with given
    * ContextKey. As of now only the PUK_DISC cert is available in the test context.
    *
@@ -774,41 +407,6 @@ public class StepsGlue {
   @SneakyThrows
   public void theContextMustBeSignedWithCert(final String tokenKey, final String certKey) {
     keyAndCertificateStepsHelper.assertContextIsSignedWithCertificate(tokenKey, certKey);
-  }
-
-  /**
-   * assert the attribute with given name from body claims of current response contains an URI that
-   * is reachable via given HTTP method and returns the given HTTP status code.
-   *
-   * @param claimName name of the body claim
-   * @param method HTTP method to use
-   * @param status expected HTTP status code
-   * @gematik.context.in CLAIMS, USER_AGENT
-   * @gematik.context.out RESPONSE
-   * @see CucumberValuesConverter
-   */
-  @Then("IDP URI in claim {string} exists with method {HttpMethods} and status {HttpStatus}")
-  @SneakyThrows
-  public void uriInClaimExistsWithMethodAndStatus(
-      final String claimName, final HttpMethods method, final HttpStatus status) {
-    disc.assertUriInClaimExistsWithMethodAndStatus(
-        cucumberValuesConverter.parseDocString(claimName), method, status);
-  }
-
-  /**
-   * assert the current response body matches the given string. First check for equal then applies
-   * given string as regex pattern.
-   *
-   * @param toMatch string to equal / match.
-   * @gematik.context.in RESPONSE
-   * @see CucumberValuesConverter
-   */
-  @And("IDP the response should match")
-  public void theResponseShouldMatch(final String toMatch) {
-    final String bodyStr = Context.getCurrentResponse().getBody().asString();
-    if (!bodyStr.equals(cucumberValuesConverter.parseDocString(toMatch))) {
-      assertThat(bodyStr).matches(cucumberValuesConverter.parseDocString(toMatch));
-    }
   }
 
   /**
@@ -1235,11 +833,6 @@ public class StepsGlue {
   // C U S T O M P A R A M E T E R T Y P E S
   //
   // =================================================================================================================
-  @DataTableType
-  @SneakyThrows
-  public String getContextKey(final List<String> row) {
-    return row.get(0);
-  }
 
   @ParameterType(HttpStatus.CUCUMBER_REGEX)
   public HttpStatus HttpStatus(final String httpStatusStr) {

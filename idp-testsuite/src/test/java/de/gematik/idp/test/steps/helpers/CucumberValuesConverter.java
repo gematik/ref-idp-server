@@ -40,7 +40,7 @@ public class CucumberValuesConverter {
     Assertions.assertThat(rows)
         .withFailMessage("Expected one data row, check your feature file")
         .hasSize(1);
-    return parseParams(rows.get(0));
+    return parseParams(rows.getFirst());
   }
 
   public Map<String, String> parseParams(final Map<String, String> params) {

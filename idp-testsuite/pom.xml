@@ -6,7 +6,7 @@
 
   <groupId>de.gematik.idp</groupId>
   <artifactId>idp-testsuite</artifactId>
-  <version>30.1.2</version>
+  <version>31.0.0</version>
   <packaging>jar</packaging>
 
   <properties>
@@ -27,7 +27,7 @@
     <version.rest-assured>6.0.0</version.rest-assured>
     <version.slf4j-api>2.0.17</version.slf4j-api>
     <version.spotless.google-java-format>1.30.0</version.spotless.google-java-format>
-    <version.tiger>4.5.0</version.tiger>
+    <version.tiger>5.0.0</version.tiger>
   </properties>
 
   <dependencyManagement>
@@ -371,7 +371,7 @@
       <plugin>
         <groupId>com.diffplug.spotless</groupId>
         <artifactId>spotless-maven-plugin</artifactId>
-        <version>3.11.0</version>
+        <version>3.12.0</version>
         <configuration>
           <formats>
             <!-- you can define as many formats as you want, each is independent -->

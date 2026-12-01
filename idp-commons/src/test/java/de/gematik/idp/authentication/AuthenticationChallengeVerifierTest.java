@@ -38,7 +38,6 @@ import de.gematik.idp.token.JsonWebToken;
 import java.security.Security;
 import java.time.ZonedDateTime;
 import java.util.Collections;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import org.assertj.core.api.Assertions;
@@ -67,12 +66,6 @@ class AuthenticationChallengeVerifierTest {
   private PkiIdentity serverIdentity;
 
   ScopeConfiguration openidConfig = ScopeConfiguration.builder().description("openid desc").build();
-  ScopeConfiguration pairingConfig =
-      ScopeConfiguration.builder()
-          .audienceUrl("erplala")
-          .description("erp desc")
-          .claimsToBeIncluded(List.of(GIVEN_NAME, FAMILY_NAME))
-          .build();
 
   @BeforeEach
   public void init(
@@ -96,7 +89,7 @@ class AuthenticationChallengeVerifierTest {
                                 Map.of(GIVEN_NAME, "da given name", FAMILY_NAME, "da family name"))
                             .build())
                     .build())
-            .scopesConfiguration(Map.of("openid", openidConfig, "pairing", pairingConfig))
+            .scopesConfiguration(Map.of("openid", openidConfig))
             .build();
     authenticationResponseBuilder = AuthenticationResponseBuilder.builder().build();
     authenticationChallengeVerifier =
@@ -105,7 +98,7 @@ class AuthenticationChallengeVerifierTest {
             .build();
     authenticationChallenge =
         authenticationChallengeBuilder.buildAuthenticationChallenge(
-            "goo", "foo", "bar", "schmar", "openid pairing", "nonceValue");
+            "goo", "foo", "bar", "schmar", "openid", "nonceValue");
   }
 
   @Test
@@ -158,7 +151,7 @@ class AuthenticationChallengeVerifierTest {
                             .claims(Collections.emptyMap())
                             .build())
                     .build())
-            .scopesConfiguration(Map.of("openid", openidConfig, "pairing", pairingConfig))
+            .scopesConfiguration(Map.of("openid", openidConfig))
             .build();
     authenticationChallenge =
         authenticationChallengeBuilder.buildAuthenticationChallenge(
