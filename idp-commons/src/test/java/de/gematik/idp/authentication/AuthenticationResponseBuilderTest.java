@@ -20,8 +20,6 @@
 
 package de.gematik.idp.authentication;
 
-import static de.gematik.idp.field.ClaimName.FAMILY_NAME;
-import static de.gematik.idp.field.ClaimName.GIVEN_NAME;
 import static de.gematik.idp.field.ClaimName.NESTED_JWT;
 import static de.gematik.idp.field.ClaimName.X509_CERTIFICATE_CHAIN;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -41,7 +39,6 @@ import java.security.Security;
 import java.security.cert.CertificateEncodingException;
 import java.util.Base64;
 import java.util.Collections;
-import java.util.List;
 import java.util.Map;
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.InstanceOfAssertFactories;
@@ -75,12 +72,6 @@ class AuthenticationResponseBuilderTest {
     this.serverIdentity = serverIdentity;
     final ScopeConfiguration openidConfig =
         ScopeConfiguration.builder().description("openid desc").build();
-    final ScopeConfiguration pairingConfig =
-        ScopeConfiguration.builder()
-            .audienceUrl("erplala")
-            .description("erp desc")
-            .claimsToBeIncluded(List.of(GIVEN_NAME, FAMILY_NAME))
-            .build();
 
     final AuthenticationChallengeBuilder authenticationChallengeBuilder =
         AuthenticationChallengeBuilder.builder()
@@ -92,7 +83,7 @@ class AuthenticationResponseBuilderTest {
                             .claims(Collections.emptyMap())
                             .build())
                     .build())
-            .scopesConfiguration(Map.of("openid", openidConfig, "pairing", pairingConfig))
+            .scopesConfiguration(Map.of("openid", openidConfig))
             .build();
     authenticationResponseBuilder = AuthenticationResponseBuilder.builder().build();
     serverJwtConsumer =

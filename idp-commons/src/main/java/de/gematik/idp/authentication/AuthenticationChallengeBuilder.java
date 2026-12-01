@@ -48,22 +48,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
 import org.apache.commons.lang3.tuple.Pair;
 
-@Data
-@AllArgsConstructor
 @Builder
-public class AuthenticationChallengeBuilder {
+public record AuthenticationChallengeBuilder(
+    IdpJwtProcessor serverSigner,
+    String uriIdpServer,
+    UserConsentConfiguration userConsentConfiguration,
+    Map<String, ScopeConfiguration> scopesConfiguration) {
 
   private static final long CHALLENGE_TOKEN_VALIDITY_IN_MINUTES = 3;
   private static final int NONCE_BYTE_AMOUNT = 32;
-  private final IdpJwtProcessor serverSigner;
-  private final String uriIdpServer;
-  private final UserConsentConfiguration userConsentConfiguration;
-  private final Map<String, ScopeConfiguration> scopesConfiguration;
 
   public AuthenticationChallenge buildAuthenticationChallenge(
       final String clientId,

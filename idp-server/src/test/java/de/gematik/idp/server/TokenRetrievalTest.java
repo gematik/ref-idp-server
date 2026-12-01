@@ -22,7 +22,6 @@ package de.gematik.idp.server;
 
 import static de.gematik.idp.IdpConstants.EREZEPT;
 import static de.gematik.idp.IdpConstants.OPENID;
-import static de.gematik.idp.IdpConstants.PAIRING;
 import static de.gematik.idp.TestConstants.REDIRECT_URI_E_REZEPT_APP;
 import static de.gematik.idp.brainPoolExtension.BrainpoolAlgorithmSuiteIdentifiers.BRAINPOOL256_USING_SHA256;
 import static de.gematik.idp.client.AuthenticatorClient.getAllHeaderElementsAsMap;
@@ -107,7 +106,7 @@ class TokenRetrievalTest {
             .build();
 
     idpClient.initialize();
-    unirestInstance = idpClient.getAuthenticatorClient().getUnirestInstance();
+    unirestInstance = idpClient.getAuthenticatorClient().unirestInstance();
     egkUserIdentity = egkIdentity;
   }
 
@@ -617,15 +616,6 @@ class TokenRetrievalTest {
                 .isEqualTo(nonceValue.get()));
 
     idpClient.login(egkUserIdentity);
-  }
-
-  @Test
-  void scopeOpenIdAndPairing_shouldGiveAccessToken() throws UnirestException {
-    idpClient.setScopes(Set.of(OPENID, PAIRING));
-    final IdpTokenResult loginResult = idpClient.login(egkUserIdentity);
-
-    assertThat(loginResult.getAccessToken().getScopesBodyClaim())
-        .containsExactlyInAnyOrder(OPENID, PAIRING);
   }
 
   @Test

@@ -75,7 +75,7 @@ public class ClientSystemValidationTest {
   void retrieveWithBlockeUserAgent_shouldYield403() {
     final HttpResponse<String> response =
         Unirest.get("http://localhost:" + port + IdpConstants.DISCOVERY_DOCUMENT_ENDPOINT)
-            .header(HttpHeaders.USER_AGENT, idpConfiguration.getBlockedClientSystems().get(0))
+            .header(HttpHeaders.USER_AGENT, idpConfiguration.getBlockedClientSystems().getFirst())
             .asString();
     assertThat(response.getStatus()).isEqualTo(403);
     assertThat(response.getBody()).contains("Given Client-System is blocked");

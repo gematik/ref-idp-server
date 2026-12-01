@@ -23,7 +23,6 @@ package de.gematik.idp.token;
 import static de.gematik.idp.IdpConstants.EIDAS_LOA_HIGH;
 import static de.gematik.idp.IdpConstants.EREZEPT;
 import static de.gematik.idp.IdpConstants.OPENID;
-import static de.gematik.idp.IdpConstants.PAIRING;
 import static de.gematik.idp.field.ClaimName.AUDIENCE;
 import static de.gematik.idp.field.ClaimName.AUTHENTICATION_CLASS_REFERENCE;
 import static de.gematik.idp.field.ClaimName.AUTHENTICATION_METHODS_REFERENCE;
@@ -55,7 +54,6 @@ import de.gematik.idp.exceptions.IdpRuntimeException;
 import de.gematik.idp.exceptions.RequiredClaimException;
 import de.gematik.idp.field.ClaimName;
 import java.time.ZonedDateTime;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -105,10 +103,6 @@ public class AccessTokenBuilder {
                 claimsMap.put(
                     pair.getKey().getJoseName(),
                     pair.getValue().isPresent() ? pair.getValue().get() : null));
-    // for pairing scope remove user consent claims (except for id nummer)
-    if (authenticationToken.getScopesBodyClaim().contains(PAIRING)) {
-      Arrays.stream(nonPairingClaims).forEach(claim -> claimsMap.remove(claim.getJoseName()));
-    }
     // for erezept in federation
     if (authenticationToken.getScopesBodyClaim().contains(EREZEPT)) {
       final Optional<Object> displayName = authenticationToken.getBodyClaim(DISPLAY_NAME);
@@ -165,7 +159,7 @@ public class AccessTokenBuilder {
             .map(scopeToAudienceUrl::get)
             .toList();
     if (audienceUrls.size() == 1) {
-      return audienceUrls.get(0);
+      return audienceUrls.getFirst();
     } else {
       throw new IdpRuntimeException(
           "Could not determine Audience for scopes '" + scopesBodyClaim + "'");

@@ -22,9 +22,6 @@ package de.gematik.idp.server.services;
 
 import static de.gematik.idp.brainPoolExtension.BrainpoolAlgorithmSuiteIdentifiers.BRAINPOOL256_USING_SHA256;
 import static de.gematik.idp.crypto.KeyAnalysis.isEcKey;
-import static de.gematik.idp.field.ClaimName.FAMILY_NAME;
-import static de.gematik.idp.field.ClaimName.GIVEN_NAME;
-import static de.gematik.idp.token.IdpJwe.createWithPayloadAndExpiryAndEncryptWithKey;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.jose4j.jws.AlgorithmIdentifiers.RSA_PSS_USING_SHA256;
@@ -44,6 +41,7 @@ import de.gematik.idp.tests.PkiKeyResolver;
 import de.gematik.idp.tests.PkiKeyResolver.Filename;
 import de.gematik.idp.token.IdpJwe;
 import de.gematik.idp.token.JsonWebToken;
+import de.gematik.idp.token.TokenClaimExtraction;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.cert.X509Certificate;
@@ -52,7 +50,6 @@ import java.security.interfaces.RSAPublicKey;
 import java.time.ZonedDateTime;
 import java.util.Base64;
 import java.util.Collections;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.UnaryOperator;
@@ -93,12 +90,6 @@ class SignedChallengeValidationTest {
             .build();
     final ScopeConfiguration openidConfig =
         ScopeConfiguration.builder().description("openid desc").build();
-    final ScopeConfiguration pairingConfig =
-        ScopeConfiguration.builder()
-            .audienceUrl("erplala")
-            .description("erp desc")
-            .claimsToBeIncluded(List.of(GIVEN_NAME, FAMILY_NAME))
-            .build();
 
     final AuthenticationChallengeBuilder authenticationChallengeBuilder =
         AuthenticationChallengeBuilder.builder()
@@ -110,7 +101,7 @@ class SignedChallengeValidationTest {
                             .claims(Collections.emptyMap())
                             .build())
                     .build())
-            .scopesConfiguration(Map.of("openid", openidConfig, "pairing", pairingConfig))
+            .scopesConfiguration(Map.of("openid", openidConfig))
             .build();
     this.challengeToken =
         authenticationChallengeBuilder
@@ -131,11 +122,15 @@ class SignedChallengeValidationTest {
   void getBasicFlowTokenLocationTest_InvalidExpInJwe() {
     final JsonWebToken signedChallenge = getSignedChallenge();
     final IdpJwe encryptedChallenge =
-        createWithPayloadAndExpiryAndEncryptWithKey(
+        IdpJwe.createJweWithPayloadAndHeaders(
             "{\"njwt\":\"" + signedChallenge.getRawString() + "\"}",
-            Optional.of(ZonedDateTime.now().plusMinutes(4)),
             idpEnc.getIdentity().getCertificate().getPublicKey(),
-            "NJWT");
+            jwe -> {
+              jwe.setHeader(
+                  ClaimName.EXPIRES_AT.getJoseName(),
+                  TokenClaimExtraction.zonedDateTimeToClaim(ZonedDateTime.now().plusMinutes(4)));
+              jwe.setHeader(ClaimName.CONTENT_TYPE.getJoseName(), "NJWT");
+            });
     assertThatThrownBy(() -> idpAuthenticator.getBasicFlowTokenLocation(encryptedChallenge))
         .isInstanceOf(RuntimeException.class);
   }
@@ -145,11 +140,15 @@ class SignedChallengeValidationTest {
   void getBasicFlowTokenLocationTest_ExpiredExpInJwe() {
     final JsonWebToken signedChallenge = getSignedChallenge();
     final IdpJwe encryptedChallenge =
-        createWithPayloadAndExpiryAndEncryptWithKey(
+        IdpJwe.createJweWithPayloadAndHeaders(
             "{\"njwt\":\"" + signedChallenge.getRawString() + "\"}",
-            Optional.of(ZonedDateTime.now().minusMinutes(1)),
             idpEnc.getIdentity().getCertificate().getPublicKey(),
-            "NJWT");
+            jwe -> {
+              jwe.setHeader(
+                  ClaimName.EXPIRES_AT.getJoseName(),
+                  TokenClaimExtraction.zonedDateTimeToClaim(ZonedDateTime.now().minusMinutes(1)));
+              jwe.setHeader(ClaimName.CONTENT_TYPE.getJoseName(), "NJWT");
+            });
     assertThatThrownBy(() -> idpAuthenticator.getBasicFlowTokenLocation(encryptedChallenge))
         .isInstanceOf(RuntimeException.class);
   }

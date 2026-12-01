@@ -24,7 +24,6 @@ import static de.gematik.idp.IdpConstants.DEFAULT_SERVER_URL;
 import static de.gematik.idp.IdpConstants.EREZEPT;
 import static de.gematik.idp.IdpConstants.OID_VERSICHERTER;
 import static de.gematik.idp.IdpConstants.OPENID;
-import static de.gematik.idp.IdpConstants.PAIRING;
 import static de.gematik.idp.field.ClaimName.ACCESS_TOKEN_HASH;
 import static de.gematik.idp.field.ClaimName.ALGORITHM;
 import static de.gematik.idp.field.ClaimName.AUDIENCE;
@@ -268,7 +267,7 @@ class IdTokenBuilderTest {
     bodyClaims.put(JWKS_URI.getJoseName(), "jwks_uri");
     bodyClaims.put(NONCE.getJoseName(), NONCE_VALUE);
     bodyClaims.put(CLIENT_ID.getJoseName(), TestConstants.CLIENT_ID_E_REZEPT_APP);
-    bodyClaims.put(SCOPE.getJoseName(), PAIRING + " " + OPENID);
+    bodyClaims.put(SCOPE.getJoseName(), "ePa" + " " + OPENID);
     createIdTokenBuilder(bodyClaims);
     final JsonWebToken idToken =
         idTokenBuilder.buildIdToken(
@@ -295,20 +294,5 @@ class IdTokenBuilderTest {
         idTokenBuilder.buildIdToken(
             TestConstants.CLIENT_ID_E_REZEPT_APP, authenticationToken, authenticationToken);
     assertThat(idToken.getBodyClaim(DISPLAY_NAME).orElseThrow()).isEqualTo("display name");
-  }
-
-  @Test
-  void verifyAudienceByScopePairing() {
-    final Map<String, Object> bodyClaims = new HashMap<>();
-    bodyClaims.put(ID_NUMBER.getJoseName(), "id_number");
-    bodyClaims.put(CLIENT_ID.getJoseName(), TestConstants.CLIENT_ID_E_REZEPT_APP);
-    bodyClaims.put(SCOPE.getJoseName(), PAIRING);
-    bodyClaims.put(AUTHENTICATION_METHODS_REFERENCE.getJoseName(), List.of("foo", "bar"));
-    createIdTokenBuilder(bodyClaims);
-    final JsonWebToken idToken =
-        idTokenBuilder.buildIdToken(
-            TestConstants.CLIENT_ID_E_REZEPT_APP, authenticationToken, authenticationToken);
-    assertThat(idToken.getBodyClaim(AUDIENCE).orElseThrow())
-        .isEqualTo(TestConstants.CLIENT_ID_E_REZEPT_APP);
   }
 }

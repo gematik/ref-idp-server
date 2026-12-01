@@ -159,7 +159,7 @@ public abstract class IdpJoseObject {
         .filter(List.class::isInstance)
         .map(List.class::cast)
         .filter(list -> !list.isEmpty())
-        .map(list -> list.get(0))
+        .map(list -> list.getFirst())
         .map(Object::toString)
         .map(java.util.Base64.getDecoder()::decode)
         .map(CryptoLoader::getCertificateFromPem);

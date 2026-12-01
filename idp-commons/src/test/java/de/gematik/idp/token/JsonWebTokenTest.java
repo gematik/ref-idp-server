@@ -22,10 +22,10 @@ package de.gematik.idp.token;
 
 import static de.gematik.idp.field.ClaimName.CONFIRMATION;
 import static de.gematik.idp.field.ClaimName.CONTENT_TYPE;
-import static de.gematik.idp.field.ClaimName.DEVICE_OS_VERSION;
 import static de.gematik.idp.field.ClaimName.ENCRYPTION_ALGORITHM;
 import static de.gematik.idp.field.ClaimName.EXPIRES_AT;
 import static de.gematik.idp.field.ClaimName.NESTED_JWT;
+import static de.gematik.idp.field.ClaimName.SSO_ENDPOINT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
@@ -275,12 +275,12 @@ class JsonWebTokenTest {
         idpJwtProcessor.buildJwt(
             new JwtBuilder().addAllBodyClaims(Map.of(CONFIRMATION.getJoseName(), "foobarschmar")));
 
-    final IdpJwe idpJwe = jsonWebToken.encryptAsJwt(jwk, Map.of(DEVICE_OS_VERSION, "1.0.0"));
+    final IdpJwe idpJwe = jsonWebToken.encryptAsJwt(jwk, Map.of(SSO_ENDPOINT, "4711.de"));
 
     assertThat(idpJwe.getHeaderClaims().keySet()).contains("kid", "cty");
     assertThat(idpJwe.getHeaderClaim(CONTENT_TYPE)).contains("JWT");
     // check added custom header
-    assertThat(idpJwe.getHeaderClaim(DEVICE_OS_VERSION)).contains("1.0.0");
+    assertThat(idpJwe.getHeaderClaim(SSO_ENDPOINT)).contains("4711.de");
   }
 
   @SneakyThrows

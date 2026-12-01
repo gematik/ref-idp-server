@@ -112,8 +112,6 @@ Feature: Fordere Discovery Dokument an
           { acr_values_supported:                   ["gematik-ehealth-loa-high"],
             authorization_endpoint:                 'http.*',
             sso_endpoint:                           'http.*',
-            auth_pair_endpoint:                     'http.*',
-            uri_pair:                               'http.*',
             exp:                                    "${json-unit.ignore}",
             grant_types_supported:                  ["authorization_code"],
             iat:                                    "${json-unit.ignore}",
@@ -134,7 +132,7 @@ Feature: Fordere Discovery Dokument an
             ____code_challenge_methods_supported:   ["S256"]
           }
         """
-    And TGR current response with attribute "$.body.body.scopes_supported" matches ".*openid.*e-rezept.*pairing.*"
+    And TGR current response with attribute "$.body.body.scopes_supported" matches ".*openid.*e-rezept.*"
 
 
   @TCID:IDP_REF_DISC_005 @PRIO:2

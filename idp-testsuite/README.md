@@ -80,11 +80,6 @@ mit dem aktuellen Release sind folgende Testszenarien abgedeckt:
       Verschlüsselung
     * _In Arbeit: Fehlermeldungen_
     * _Noch nicht realisiert: kartenspezifische Szenarien_
-* Alternative Authentisierung
-    * Gut-/Schlechtfälle zur alternativen Authentisierung
-    * Testfälle zur Verwendung der Blocklist
-* Pairing Endpunkt - Registrierung / Deregistrierung / Liste
-    * Positivfälle, Einige Negativtests
 
 ## Installation der notwendigen Software
 
@@ -152,8 +147,7 @@ eyJhbGciOiJCUDI1NlIxIiwidHlwIjoiSldUIiwia2lkIjoicHVrX2Rpc2Nfc2lnIiwieDVjIjpbIk1J
 ### Gesamte Testsuite via Maven in Git Bash ausführen
 
 Die Integrationstests umfassen alle 3 Teilprojekte. Die feature Dateien sind dementsprechend
-gruppiert. "biometrics"
-und "coreFeatures" testen den Idp-Server.
+gruppiert. "coreFeatures" testet den Idp-Server.
 
 ```console
 |-idp-testsuite
@@ -163,7 +157,6 @@ und "coreFeatures" testen den Idp-Server.
    |-------resources
    |---------...
    |---------features
-   |-----------biometrics
    |-----------coreFeatures
 ```
 
@@ -278,5 +271,4 @@ gesetzt:
 ```
 encryption.signedchallenge.symmetric.key=geheimerSchluesselDerNochGehashtWird
 encryption.ssotoken.symmetric.key=geheimerSchluesselDerNochGehashtWird
-encryption.alternativeauthentication.symmetric.key=geheimerSchluesselDerNochGehashtWird
 ```

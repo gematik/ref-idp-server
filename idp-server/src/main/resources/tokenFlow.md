@@ -806,9 +806,7 @@ Response-Body:
 }
 {
   "authorization_endpoint": "<URL des Authorization Endpunkts.>",
-  "auth_pair_endpoint": "http://localhost:52413/alt_response",
   "sso_endpoint": "<URL des Authorization Endpunkts.>",
-  "uri_pair": "http://localhost:52413/pairings",
   "token_endpoint": "<URL des Authorization Endpunkts.>",
   "uri_disc": "<URL des Discovery-Dokuments>",
   "issuer": "https://idp.zentral.idp.splitdns.ti-dienste.de",

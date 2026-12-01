@@ -1,66 +1,15 @@
-# Common Environment Timezone Entry
-x-environment-timezone: &environment-timezone-ref
-  TZ: Europe/Berlin
-
-# Common Service Properties
-x-service-setup: &service-setup-ref
-  restart: always
-
-# Common Network
-x-service-network: &service-network-ref
-  networks:
-    idp-reference:
-
 services:
-  # Database
-  db:
-    image: mysql:9.7.4
-    <<: [*service-network-ref, *service-setup-ref]
-    environment:
-      MYSQL_ROOT_USER: root
-      MYSQL_ROOT_PASSWORD: idp
-      MYSQL_DATABASE: IDP
-      <<: *environment-timezone-ref
-    ports:
-      - "8572:3306"
-    volumes:
-      - idp-data-db:/var/lib/mysql
-    healthcheck:
-      test: "/usr/bin/mysql --user=root --password=idp --execute \"SHOW DATABASES;\""
-      interval: 20s
-      timeout: 20s
-      retries: 10
 
-  # Idp-Server
   idpserver:
     image: ${IDM_ARTIFACT_REGISTRY}/idm/idp-server:${appVersion}
     user: 10000:10000
     container_name: idp-server
-    <<: [*service-network-ref, *service-setup-ref]
+    restart: always
     environment:
-      SPRING_DATASOURCE_URL: "jdbc:mysql://db:3306/IDP"
-      SPRING_DATASOURCE_DRIVER_CLASS_NAME: "com.mysql.cj.jdbc.Driver"
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: idp
-      SPRING_DATASOURCE_HIKARI_CONNECTION_TIMEOUT: "30000"
-      SPRING_SQL_INIT_MODE: always
-      SPRING_JPA_DATABASE_PLATFORM: "org.hibernate.dialect.MySQLDialect"
-      SPRING_H2_CONSOLE_ENABLED: "false"
       IDP_SERVER_URL: "${IDP_SERVER_URL:-http://localhost:8571}"
       LOG_LEVEL_GEMATIK: ${LOG_LEVEL_GEMATIK:-debug}
       REQUEST_LOGGING_ENABLED: ${REQUEST_LOGGING_ENABLED:-true}
       MANAGEMENT_PORT: 8180 # Spring Actuator Port
-      <<: *environment-timezone-ref
+      TZ: Europe/Berlin
     ports:
       - "8571:8080"
-    depends_on:
-      db:
-        condition: service_healthy
-
-volumes:
-  idp-data-db:
-    name: idp-data-db
-
-networks:
-  idp-reference:
-    name: idp-reference

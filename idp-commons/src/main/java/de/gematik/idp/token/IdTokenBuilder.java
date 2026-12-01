@@ -58,14 +58,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import lombok.Data;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jose4j.jwt.NumericDate;
 
-@Data
-public class IdTokenBuilder {
+public record IdTokenBuilder(
+    IdpJwtProcessor jwtProcessor, String issuerUrl, String serverSubjectSalt) {
 
   private static final List<ClaimName> CLAIMS_TO_TAKE_FROM_AUTHENTICATION_TOKEN =
       List.of(
@@ -77,10 +76,6 @@ public class IdTokenBuilder {
           AUTH_TIME,
           NONCE,
           ORGANIZATION_IK);
-
-  private final IdpJwtProcessor jwtProcessor;
-  private final String issuerUrl;
-  private final String serverSubjectSalt;
 
   public JsonWebToken buildIdToken(
       final String clientId,

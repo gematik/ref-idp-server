@@ -1,3 +1,8 @@
+# Release 31.0.0
+
+- remove Biometrics
+- update dependencies
+
 # Release 30.1.2
 
 - update dependencies

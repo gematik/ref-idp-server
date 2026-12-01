@@ -78,7 +78,7 @@ class PkceServerTest {
             .redirectUrl(TestConstants.REDIRECT_URI_E_REZEPT_APP)
             .build();
 
-    unirestInstance = idpClient.getAuthenticatorClient().getUnirestInstance();
+    unirestInstance = idpClient.getAuthenticatorClient().unirestInstance();
     idpClient.initialize();
 
     egkUserIdentity =

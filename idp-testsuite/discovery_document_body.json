@@ -3,8 +3,6 @@
   "authorization_endpoint": "https://idp-test.zentral.idp.splitdns.ti-dienste.de/auth",
   "sso_endpoint": "https://idp-test.zentral.idp.splitdns.ti-dienste.de/auth/sso_response",
   "token_endpoint": "https://idp-test.zentral.idp.splitdns.ti-dienste.de/token",
-  "auth_pair_endpoint": "https://idp-test.zentral.idp.splitdns.ti-dienste.de/alt_response",
-  "uri_pair": "https://idp-test.zentral.idp.splitdns.ti-dienste.de/pairings",
   "issuer": "https://idp.zentral.idp.splitdns.ti-dienste.de",
   "jwks_uri": "https://idp-test.zentral.idp.splitdns.ti-dienste.de/jwks",
   "uri_puk_idp_enc": "https://idp-test.zentral.idp.splitdns.ti-dienste.de/certs/puk_idp_enc",
